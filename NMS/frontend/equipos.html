@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Equipos</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header>
+    <h1>Gestión de Equipos</h1>
+</header>
+
+<nav>
+    <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="ciudades.html">Ciudades</a></li>
+        <li><a href="mapas.html">Mapas</a></li>
+        <li><a href="nodos.html">Nodos</a></li>
+        <li><a href="eventos.html">Eventos</a></li>
+        <li><a href="alertas.html">Alertas</a></li>
+    </ul>
+</nav>
+
+<main>
+
+    <h2>Crear Equipo</h2>
+
+    <form id="formEquipo">
+
+        <input type="text" id="hostname" placeholder="Hostname" required>
+        <input type="text" id="ip_gestion" placeholder="IP Gestión" required>
+
+        <select id="nodo"></select>
+        <select id="marca"></select>
+        <select id="tipo"></select>
+
+        <select id="estado">
+            <option value="UP">UP</option>
+            <option value="DOWN">DOWN</option>
+            <option value="UNKNOWN">UNKNOWN</option>
+        </select>
+
+        <button type="submit">Crear Equipo</button>
+
+    </form>
+
+    <hr>
+
+    <h2>Lista de Equipos</h2>
+
+    <table id="tablaEquipos">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Hostname</th>
+                <th>IP Gestión</th>
+                <th>Nodo</th>
+                <th>Marca</th>
+                <th>Tipo</th>
+                <th>Estado</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+</main>
+
+<script src="js/equipos.js"></script>
+
+</body>
+</html>

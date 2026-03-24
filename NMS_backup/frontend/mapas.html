@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Mapas</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header>
+    <h1>Gestión de Mapas</h1>
+</header>
+
+<nav>
+    <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="nodos.html">Nodos</a></li>
+        <li><a href="ciudades.html">Ciudades</a></li>
+    </ul>
+</nav>
+
+<main>
+
+    <h2>Crear Mapa</h2>
+
+    <form id="formMapa">
+        <input type="text" id="nombreMapa" placeholder="Nombre del mapa" required>
+        <input type="text" id="descripcionMapa" placeholder="Descripción">
+        <button type="submit">Crear Mapa</button>
+    </form>
+
+    <hr>
+
+    <h2>Lista de Mapas</h2>
+
+    <table id="tablaMapas">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Descripción</th>
+                <th>Empresa</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+</main>
+
+<script src="js/mapas.js"></script>
+
+</body>
+</html>

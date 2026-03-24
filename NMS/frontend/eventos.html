@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Eventos</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header>
+    <h1>Gestión de Eventos</h1>
+</header>
+
+<nav>
+    <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="nodos.html">Nodos</a></li>
+        <li><a href="equipos.html">Equipos</a></li>
+        <li><a href="alertas.html">Alertas</a></li>
+    </ul>
+</nav>
+
+<main>
+
+    <h2>Crear Evento (Manual)</h2>
+    <form id="formEvento" class="grid-form">
+        <select id="nodo"></select>
+        <select id="equipo"></select>
+
+        <input type="text" id="tipo_evento" placeholder="Tipo de evento (ej: Link Down)" required>
+
+        <select id="severidad">
+            <option value="INFO">INFO</option>
+            <option value="WARNING">WARNING</option>
+            <option value="MINOR">MINOR</option>
+            <option value="MAJOR">MAJOR</option>
+            <option value="CRITICAL">CRITICAL</option>
+        </select>
+
+        <input type="text" id="descripcion" placeholder="Descripción (opcional)">
+
+        <label class="inline">
+            <input type="checkbox" id="generar_alerta">
+            Generar alerta automáticamente
+        </label>
+
+        <button type="submit">Crear Evento</button>
+    </form>
+
+    <hr>
+
+    <h2>Filtros</h2>
+    <div class="filters">
+        <select id="filtroNodo"></select>
+        <select id="filtroEquipo"></select>
+        <select id="filtroSeveridad">
+            <option value="">Todas las severidades</option>
+            <option value="INFO">INFO</option>
+            <option value="WARNING">WARNING</option>
+            <option value="MINOR">MINOR</option>
+            <option value="MAJOR">MAJOR</option>
+            <option value="CRITICAL">CRITICAL</option>
+        </select>
+        <input type="date" id="desde">
+        <input type="date" id="hasta">
+        <button id="btnFiltrar">Aplicar</button>
+        <button id="btnLimpiar" class="btn-secondary">Limpiar</button>
+    </div>
+
+    <h2>Lista de Eventos</h2>
+    <table id="tablaEventos">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Fecha</th>
+                <th>Nodo</th>
+                <th>Equipo</th>
+                <th>Tipo</th>
+                <th>Severidad</th>
+                <th>Origen</th>
+                <th>Descripción</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+</main>
+
+<script src="js/eventos.js"></script>
+
+</body>
+</html>

@@ -1,0 +1,297 @@
+-- =========================================================
+-- NMS - Base de Datos (MySQL 8+)
+-- Incluye: empresa, contactos, mapas, ciudades, nodos, equipos,
+-- interfaces, eventos, alertas, historial, usuarios y roles.
+-- =========================================================
+
+DROP DATABASE IF EXISTS nms_db;
+CREATE DATABASE nms_db
+  CHARACTER SET utf8mb4
+  COLLATE utf8mb4_unicode_ci;
+
+USE nms_db;
+
+-- Para evitar errores al crear FKs por orden
+SET FOREIGN_KEY_CHECKS = 0;
+
+-- =========================
+-- 1) Seguridad y usuarios
+-- =========================
+CREATE TABLE rol (
+  id_rol INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(50) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+CREATE TABLE usuario (
+  id_usuario INT AUTO_INCREMENT PRIMARY KEY,
+  username VARCHAR(50) NOT NULL UNIQUE,
+  password_hash VARCHAR(255) NOT NULL,
+  nombre_completo VARCHAR(120),
+  email VARCHAR(120),
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  id_rol INT NOT NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_usuario_rol
+    FOREIGN KEY (id_rol) REFERENCES rol(id_rol)
+) ENGINE=InnoDB;
+
+-- =========================
+-- 2) Multi-empresa (cliente)
+-- =========================
+CREATE TABLE empresa (
+  id_empresa INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(120) NOT NULL UNIQUE,
+  ruc_nit VARCHAR(30),
+  direccion VARCHAR(200),
+  telefono VARCHAR(30),
+  email VARCHAR(120),
+  estado ENUM('ACTIVA','SUSPENDIDA') NOT NULL DEFAULT 'ACTIVA',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+) ENGINE=InnoDB;
+
+-- Un usuario puede pertenecer a varias empresas (M:N)
+CREATE TABLE empresa_usuario (
+  id_empresa INT NOT NULL,
+  id_usuario INT NOT NULL,
+  estado ENUM('ACTIVO','INACTIVO') NOT NULL DEFAULT 'ACTIVO',
+  es_admin TINYINT(1) NOT NULL DEFAULT 0,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  PRIMARY KEY (id_empresa, id_usuario),
+  CONSTRAINT fk_empusu_empresa
+    FOREIGN KEY (id_empresa) REFERENCES empresa(id_empresa),
+  CONSTRAINT fk_empusu_usuario
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario)
+) ENGINE=InnoDB;
+
+-- =========================
+-- 3) Contactos por empresa
+-- =========================
+CREATE TABLE contacto (
+  id_contacto INT AUTO_INCREMENT PRIMARY KEY,
+  id_empresa INT NOT NULL,
+  nombre VARCHAR(120) NOT NULL,
+  cargo VARCHAR(80),
+  email VARCHAR(120),
+  telefono VARCHAR(30),
+  notas TEXT,
+  activo TINYINT(1) NOT NULL DEFAULT 1,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  CONSTRAINT fk_contacto_empresa
+    FOREIGN KEY (id_empresa) REFERENCES empresa(id_empresa)
+) ENGINE=InnoDB;
+
+-- =========================
+-- 4) Ciudades y Mapas de Red
+-- =========================
+CREATE TABLE ciudad (
+  id_ciudad INT AUTO_INCREMENT PRIMARY KEY,
+  id_empresa INT NOT NULL,
+  nombre VARCHAR(120) NOT NULL,
+  UNIQUE KEY uk_ciudad_empresa (id_empresa, nombre),
+  CONSTRAINT fk_ciudad_empresa
+    FOREIGN KEY (id_empresa) REFERENCES empresa(id_empresa)
+) ENGINE=InnoDB;
+
+CREATE TABLE mapa_red (
+  id_mapa INT AUTO_INCREMENT PRIMARY KEY,
+  id_empresa INT NOT NULL,
+  nombre VARCHAR(120) NOT NULL,
+  descripcion TEXT,
+  imagen_url VARCHAR(255),
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  UNIQUE KEY uk_mapa_empresa (id_empresa, nombre),
+  CONSTRAINT fk_mapa_empresa
+    FOREIGN KEY (id_empresa) REFERENCES empresa(id_empresa)
+) ENGINE=InnoDB;
+
+-- =========================
+-- 5) Nodo (site)
+-- =========================
+CREATE TABLE nodo (
+  id_nodo INT AUTO_INCREMENT PRIMARY KEY,
+  id_empresa INT NOT NULL,
+  nombre VARCHAR(120) NOT NULL,
+  ip_gestion VARCHAR(45),       -- opcional si el nodo tiene IP (ej: mgmt del sitio)
+  id_ciudad INT NOT NULL,
+  id_mapa INT NOT NULL,
+  id_usuario_responsable INT NULL,
+  ubicacion VARCHAR(200),
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  UNIQUE KEY uk_nodo_empresa_nombre (id_empresa, nombre),
+
+  CONSTRAINT fk_nodo_empresa
+    FOREIGN KEY (id_empresa) REFERENCES empresa(id_empresa),
+  CONSTRAINT fk_nodo_ciudad
+    FOREIGN KEY (id_ciudad) REFERENCES ciudad(id_ciudad),
+  CONSTRAINT fk_nodo_mapa
+    FOREIGN KEY (id_mapa) REFERENCES mapa_red(id_mapa),
+  CONSTRAINT fk_nodo_usuario_resp
+    FOREIGN KEY (id_usuario_responsable) REFERENCES usuario(id_usuario)
+) ENGINE=InnoDB;
+
+-- Contactos asignados a nodos (M:N)
+CREATE TABLE nodo_contacto (
+  id_nodo INT NOT NULL,
+  id_contacto INT NOT NULL,
+  PRIMARY KEY (id_nodo, id_contacto),
+  CONSTRAINT fk_nodocont_nodo
+    FOREIGN KEY (id_nodo) REFERENCES nodo(id_nodo),
+  CONSTRAINT fk_nodocont_contacto
+    FOREIGN KEY (id_contacto) REFERENCES contacto(id_contacto)
+) ENGINE=InnoDB;
+
+-- =========================
+-- 6) Catálogos (marca / tipo)
+-- =========================
+CREATE TABLE marca (
+  id_marca INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(80) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+CREATE TABLE tipo_equipo (
+  id_tipo INT AUTO_INCREMENT PRIMARY KEY,
+  nombre VARCHAR(80) NOT NULL UNIQUE
+) ENGINE=InnoDB;
+
+-- =========================
+-- 7) Equipo (device)
+-- =========================
+CREATE TABLE equipo (
+  id_equipo INT AUTO_INCREMENT PRIMARY KEY,
+  id_nodo INT NOT NULL,
+  hostname VARCHAR(120) NOT NULL,
+  ip_gestion VARCHAR(45) NOT NULL,     -- ✅ IP del equipo (mejora pedida)
+  modelo VARCHAR(120),
+  serial VARCHAR(120),
+  id_marca INT NOT NULL,
+  id_tipo INT NOT NULL,
+  estado_operativo ENUM('UP','DOWN','UNKNOWN') NOT NULL DEFAULT 'UNKNOWN',
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  UNIQUE KEY uk_equipo_ip (ip_gestion),
+  UNIQUE KEY uk_equipo_nodo_host (id_nodo, hostname),
+
+  CONSTRAINT fk_equipo_nodo
+    FOREIGN KEY (id_nodo) REFERENCES nodo(id_nodo),
+  CONSTRAINT fk_equipo_marca
+    FOREIGN KEY (id_marca) REFERENCES marca(id_marca),
+  CONSTRAINT fk_equipo_tipo
+    FOREIGN KEY (id_tipo) REFERENCES tipo_equipo(id_tipo)
+) ENGINE=InnoDB;
+
+-- Contactos asignados a equipos (M:N)
+CREATE TABLE equipo_contacto (
+  id_equipo INT NOT NULL,
+  id_contacto INT NOT NULL,
+  PRIMARY KEY (id_equipo, id_contacto),
+  CONSTRAINT fk_equipocont_equipo
+    FOREIGN KEY (id_equipo) REFERENCES equipo(id_equipo),
+  CONSTRAINT fk_equipocont_contacto
+    FOREIGN KEY (id_contacto) REFERENCES contacto(id_contacto)
+) ENGINE=InnoDB;
+
+-- =========================
+-- 8) Interfaces
+-- =========================
+CREATE TABLE interface (
+  id_interface INT AUTO_INCREMENT PRIMARY KEY,
+  id_equipo INT NOT NULL,
+  nombre VARCHAR(120) NOT NULL,
+  descripcion VARCHAR(200),
+  velocidad VARCHAR(40),
+  estado ENUM('UP','DOWN','ADMIN_DOWN','UNKNOWN') NOT NULL DEFAULT 'UNKNOWN',
+  last_change DATETIME NULL,
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  UNIQUE KEY uk_if_equipo_nombre (id_equipo, nombre),
+
+  CONSTRAINT fk_interface_equipo
+    FOREIGN KEY (id_equipo) REFERENCES equipo(id_equipo)
+) ENGINE=InnoDB;
+
+-- =========================
+-- 9) Eventos (primero)
+-- =========================
+CREATE TABLE evento (
+  id_evento BIGINT AUTO_INCREMENT PRIMARY KEY,
+  id_interface INT NULL,
+  id_equipo INT NULL,
+  id_nodo INT NULL,
+
+  tipo_evento VARCHAR(80) NOT NULL,
+  severidad ENUM('CRITICAL','MAJOR','MINOR','WARNING','INFO') NOT NULL DEFAULT 'INFO',
+  descripcion TEXT,
+  fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  origen ENUM('SNMP','SYSLOG','PING','AGENT','MANUAL') NOT NULL DEFAULT 'PING',
+
+  CONSTRAINT fk_evento_interface
+    FOREIGN KEY (id_interface) REFERENCES interface(id_interface),
+  CONSTRAINT fk_evento_equipo
+    FOREIGN KEY (id_equipo) REFERENCES equipo(id_equipo),
+  CONSTRAINT fk_evento_nodo
+    FOREIGN KEY (id_nodo) REFERENCES nodo(id_nodo),
+
+  INDEX idx_evento_fecha (fecha),
+  INDEX idx_evento_tipo (tipo_evento),
+  INDEX idx_evento_severidad (severidad)
+) ENGINE=InnoDB;
+
+-- =========================
+-- 10) Alertas (después)
+-- =========================
+CREATE TABLE alerta (
+  id_alerta BIGINT AUTO_INCREMENT PRIMARY KEY,
+  id_evento_origen BIGINT NOT NULL,
+
+  tipo_alerta VARCHAR(80) NOT NULL,
+  severidad ENUM('CRITICAL','MAJOR','MINOR','WARNING','INFO') NOT NULL DEFAULT 'INFO',
+  estado ENUM('OPEN','ACK','RESOLVED','CLOSED') NOT NULL DEFAULT 'OPEN',
+  descripcion TEXT,
+
+  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  ack_at DATETIME NULL,
+  ack_by INT NULL,
+  resolved_at DATETIME NULL,
+  resolved_by INT NULL,
+
+  CONSTRAINT fk_alerta_evento_origen
+    FOREIGN KEY (id_evento_origen) REFERENCES evento(id_evento),
+  CONSTRAINT fk_alerta_ack_by
+    FOREIGN KEY (ack_by) REFERENCES usuario(id_usuario),
+  CONSTRAINT fk_alerta_resolved_by
+    FOREIGN KEY (resolved_by) REFERENCES usuario(id_usuario),
+
+  INDEX idx_alerta_estado (estado),
+  INDEX idx_alerta_created (created_at),
+  INDEX idx_alerta_severidad (severidad)
+) ENGINE=InnoDB;
+
+-- Historial de acciones sobre una alerta
+CREATE TABLE alerta_historial (
+  id_historial BIGINT AUTO_INCREMENT PRIMARY KEY,
+  id_alerta BIGINT NOT NULL,
+  id_usuario INT NULL,
+  accion ENUM('CREATED','ACK','COMMENT','RESOLVED','CLOSED','REOPENED') NOT NULL,
+  comentario TEXT,
+  fecha DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+  CONSTRAINT fk_hist_alerta
+    FOREIGN KEY (id_alerta) REFERENCES alerta(id_alerta),
+  CONSTRAINT fk_hist_usuario
+    FOREIGN KEY (id_usuario) REFERENCES usuario(id_usuario),
+
+  INDEX idx_hist_alerta_fecha (id_alerta, fecha)
+) ENGINE=InnoDB;
+
+-- Reactivar checks
+SET FOREIGN_KEY_CHECKS = 1;
+
+-- =========================
+-- Datos semilla (opcional)
+-- =========================
+INSERT INTO rol(nombre) VALUES ('ADMIN'), ('OPERADOR'), ('LECTOR');
+
+INSERT INTO marca(nombre) VALUES ('Cisco'), ('Juniper'), ('MikroTik'), ('Huawei'), ('HP');
+
+INSERT INTO tipo_equipo(nombre) VALUES ('Router'), ('Switch'), ('Firewall'), ('Servidor'), ('AccessPoint');

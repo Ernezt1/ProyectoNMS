@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>NMS - Sistema de Monitoreo</title>
+    <link rel="stylesheet" href="css/styles.css">
+
+    <!-- 🔥 LEAFLET CSS -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+</head>
+<body>
+
+    <!-- ================= HEADER ================= -->
+    <header style="position: relative;">
+        <h1>NMS - Network Management System</h1>
+
+        <!-- 🔔 CAMPANA -->
+        <div onclick="toggleNotificaciones()" 
+             style="position:absolute; top:15px; right:20px; cursor:pointer; font-size:22px;">
+            
+            🔔 <span id="notifCount" style="font-weight:bold;">0</span>
+
+            <!-- 🔥 DROPDOWN -->
+            <div id="notifBox" 
+                 style="display:none; position:absolute; right:0; top:30px; 
+                        background:white; width:300px; max-height:300px; 
+                        overflow:auto; border:1px solid #ccc; padding:10px; z-index:1000;">
+                
+                <h4>Notificaciones</h4>
+                <ul id="listaEventos" style="list-style:none; padding:0;"></ul>
+            </div>
+        </div>
+    </header>
+
+    <!-- ================= NAV ================= -->
+    <nav>
+        <ul>
+            <li><a href="nodos.html">Gestión de Nodos</a></li>
+            <li><a href="equipos.html">Gestión de Equipos</a></li>
+            <li><a href="ciudades.html">Gestión de Ciudades</a></li>
+            <li><a href="mapas.html">Gestión de Mapas</a></li>
+            <li><a href="eventos.html">Eventos</a></li>
+        </ul>
+    </nav>
+
+    <!-- ================= MAIN ================= -->
+    <main>
+
+        <h2>Dashboard (Vista Rápida)</h2>
+        <p>Resumen general + notificaciones rápidas de alertas.</p>
+
+        <!-- 🔥 CARDS -->
+        <div class="cards">
+            <div class="card">
+                <div class="card-title">Total Nodos</div>
+                <div class="card-value" id="kpiNodos">-</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Total Equipos</div>
+                <div class="card-value" id="kpiEquipos">-</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Alertas OPEN</div>
+                <div class="card-value" id="kpiOpen">-</div>
+            </div>
+            <div class="card">
+                <div class="card-title">Alertas CRITICAL</div>
+                <div class="card-value" id="kpiCritical">-</div>
+            </div>
+        </div>
+
+        <!-- 🔥 MAPA REAL -->
+        <h3>Mapa de Red</h3>
+        <div id="map" style="height: 400px; margin-bottom:20px;"></div>
+
+    </main>
+
+    <!-- 🔥 LEAFLET JS -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+    <!-- ================= SCRIPTS ================= -->
+    <script src="js/dashboard.js"></script>
+    <script src="js/index.js"></script>
+
+</body>
+</html>

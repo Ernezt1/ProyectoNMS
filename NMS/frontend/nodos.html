@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Nodos</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header>
+    <h1>Gestión de Nodos</h1>
+</header>
+
+<nav>
+    <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="ciudades.html">Ciudades</a></li>
+        <li><a href="mapas.html">Mapas</a></li>
+        <li><a href="equipos.html">Equipos</a></li>
+        <li><a href="eventos.html">Eventos</a></li>
+        <li><a href="alertas.html">Alertas</a></li>
+    </ul>
+</nav>
+
+<main>
+
+    <!-- ========================= -->
+    <!-- FORMULARIO CREAR NODO -->
+    <!-- ========================= -->
+
+    <h2>Crear Nodo</h2>
+
+    <form id="formNodo">
+
+        <div>
+            <label>Nombre del Nodo:</label><br>
+            <input type="text" id="nombre" required>
+        </div>
+
+        <div>
+            <label>IP Gestión:</label><br>
+            <input type="text" id="ip_gestion">
+        </div>
+
+        <div>
+            <label>Ubicación:</label><br>
+            <input type="text" id="ubicacion">
+        </div>
+
+        <div>
+            <label>Ciudad:</label><br>
+            <select id="ciudad">
+                <!-- Se cargará dinámicamente desde la API -->
+            </select>
+        </div>
+
+        <div>
+            <label>Mapa:</label><br>
+            <select id="mapa">
+                <!-- Se cargará dinámicamente desde la API -->
+            </select>
+        </div>
+
+        <br>
+        <button type="submit">Crear Nodo</button>
+
+    </form>
+
+    <hr>
+
+    <!-- ========================= -->
+    <!-- TABLA DE NODOS -->
+    <!-- ========================= -->
+
+    <h2>Lista de Nodos</h2>
+
+    <table id="tablaNodos">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Ciudad</th>
+                <th>Mapa</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+</main>
+
+<script src="js/nodos.js"></script>
+
+</body>
+</html>

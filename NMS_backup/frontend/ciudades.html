@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Gestión de Ciudades</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header>
+    <h1>Gestión de Ciudades</h1>
+</header>
+
+<nav>
+    <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="nodos.html">Nodos</a></li>
+        <li><a href="equipos.html">Equipos</a></li>
+    </ul>
+</nav>
+
+<main>
+
+    <h2>Crear Ciudad</h2>
+
+    <form id="formCiudad">
+        <input type="text" id="nombreCiudad" placeholder="Nombre de la ciudad" required>
+        <button type="submit">Crear Ciudad</button>
+    </form>
+
+    <hr>
+
+    <h2>Lista de Ciudades</h2>
+
+    <table id="tablaCiudades">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Nombre</th>
+                <th>Empresa</th>
+            </tr>
+        </thead>
+        <tbody>
+        </tbody>
+    </table>
+
+</main>
+
+<script src="js/ciudades.js"></script>
+
+</body>
+</html>

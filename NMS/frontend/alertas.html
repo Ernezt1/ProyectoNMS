@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Alertas</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+
+<header>
+    <h1>Gestión de Alertas</h1>
+</header>
+
+<nav>
+    <ul>
+        <li><a href="index.html">Inicio</a></li>
+        <li><a href="eventos.html">Eventos</a></li>
+        <li><a href="nodos.html">Nodos</a></li>
+        <li><a href="equipos.html">Equipos</a></li>
+    </ul>
+</nav>
+
+<main>
+
+    <h2>Filtros Avanzados</h2>
+    <div class="filters">
+        <select id="filtroNodo"></select>
+        <select id="filtroEquipo"></select>
+        <input type="text" id="filtroTipo" placeholder="Tipo (contiene...)" />
+
+        <select id="filtroSeveridad">
+            <option value="">Todas las severidades</option>
+            <option value="INFO">INFO</option>
+            <option value="WARNING">WARNING</option>
+            <option value="MINOR">MINOR</option>
+            <option value="MAJOR">MAJOR</option>
+            <option value="CRITICAL">CRITICAL</option>
+        </select>
+
+        <select id="filtroEstado">
+            <option value="">Todos los estados</option>
+            <option value="OPEN">OPEN</option>
+            <option value="ACK">ACK</option>
+            <option value="RESOLVED">RESOLVED</option>
+            <option value="CLOSED">CLOSED</option>
+        </select>
+
+        <input type="date" id="desde">
+        <input type="date" id="hasta">
+        <button id="btnFiltrar">Aplicar</button>
+        <button id="btnLimpiar" class="btn-secondary">Limpiar</button>
+    </div>
+
+    <h2>Lista de Alertas</h2>
+    <table id="tablaAlertas">
+        <thead>
+            <tr>
+                <th>ID</th>
+                <th>Creada</th>
+                <th>Nodo</th>
+                <th>Equipo</th>
+                <th>Tipo</th>
+                <th>Severidad</th>
+                <th>Estado</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <div id="historialPanel" class="panel" style="display:none;">
+        <div class="panel-header">
+            <h3>Historial de alerta <span id="historialId"></span></h3>
+            <button id="cerrarHistorial" class="btn-secondary">Cerrar</button>
+        </div>
+        <ul id="historialLista"></ul>
+    </div>
+
+</main>
+
+<script src="js/alertas.js"></script>
+
+</body>
+</html>
